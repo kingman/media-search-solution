@@ -7,18 +7,30 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-08
+
 ### Changed
 
 - **Models:** All agent models now use `gemini-3.8-flash` (previously `gemini-2.5-flash` / `gemini-2.5-pro`; `critical-pro` was mislabeled and pointed at `gemini-2.5-flash`).
 - **Embeddings:** Default embedding model is now `gemini-embedding-2` with a new `output_dimensionality` setting (default `768`, matching the previous `text-embedding-005` vector size). Existing deployments must re-embed: see "Upgrading an Existing Deployment to a New Embedding Model" in the README.
 - **Search:** `VECTOR_SEARCH` is restricted to embeddings from the configured model (`model_name`), so vectors from different models are never compared.
+- **Dependencies:** Go 1.26, `google.golang.org/genai` v1.79.1, refreshed Go, npm (Vite 6) and Bazel module dependencies.
+- **Build:** Docker images install Bazel through a pinned, checksum-verified Bazelisk instead of the apt repository, whose signing key URL started returning 404 and broke all image builds.
 
 ### Added
 
 - `tools/reembed`: idempotent backfill of segment embeddings for a new embedding model.
 
+### Security
+
+- `ffmpeg`/`ffprobe` arguments are tokenized before substitution and media paths are validated, so crafted object names can't inject extra arguments or protocol URLs.
+- BigQuery lookups use named query parameters instead of string interpolation; the API validates media IDs as UUIDs (returns 400 otherwise).
+- Guard tests under `test/security` cover both.
+
 ### Fixed
 
+- UI: the segment video stays inside its grid cell instead of overlapping the next column, and segment scripts render as plain text.
+- Search returns the embedding error instead of dereferencing a nil response.
 - Embedding persistence dropped the final partial batch for media with more than 100 segments.
 - Segment timestamp validation now accepts `MM:SS` in addition to `HH:MM:SS` (returned by newer models for short clips).
 - Search no longer loops forever on a BigQuery iterator error.
@@ -65,6 +77,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Infrastructure deployment using Terraform.
 - Comprehensive deployment and usage guides.
 
-[Unreleased]: https://github.com/GoogleCloudPlatform/media-search-solution/compare/v1.1.0...HEAD
+[Unreleased]: https://github.com/GoogleCloudPlatform/media-search-solution/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/GoogleCloudPlatform/media-search-solution/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/GoogleCloudPlatform/media-search-solution/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/GoogleCloudPlatform/media-search-solution/releases/tag/v1.0.0
